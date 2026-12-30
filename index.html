@@ -13,25 +13,26 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <style>
 :root{
-  --bg:#FFFBEE; --surface:#fff; --surface-2:#E3F5F4; --line:#EEE6D0;
-  --text:#2B2B2B; --muted:#5B5650; --accent:#F2416B; --accent-ink:#C7254F; --accent-soft:#E3F5F4;
-  --green:#F2416B; --green-ink:#2E6E6C; --green-soft:#D3F0EF;
-  --sun:#FAD86B; --warn:#8A6400; --warn-dot:#F5C94A; --warn-soft:#FFF1C4; --pink-soft:#FDE6EC; --radius:12px;
-  --shadow:0 1px 2px rgba(91,86,80,.06),0 6px 20px rgba(91,86,80,.06);
+  /* Cores da marca OncoTag: azul #0243C4 e grafite #282828, com variações. --nome e a faixa do topo mantêm as cores da autora. */
+  --bg:#F5F7FC; --surface:#fff; --surface-2:#E8EEFB; --line:#DBE1EF;
+  --text:#282828; --muted:#57575C; --accent:#0243C4; --accent-ink:#0243C4; --accent-soft:#E3EBFB;
+  --green:#0243C4; --green-ink:#02318F; --green-soft:#D9E4FA;
+  --sun:#0243C4; --warn:#8A6400; --warn-dot:#F5C94A; --warn-soft:#FFF1C4; --pink-soft:#D5E1FA; --erro:#C7254F; --nome:#C7254F; --radius:12px;
+  --shadow:0 1px 2px rgba(40,40,40,.06),0 6px 20px rgba(2,67,196,.07);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#1F1D1B; --surface:#2B2B2B; --surface-2:#253634; --line:#423D37;
-  --text:#FFFBEE; --muted:#CFC7B8; --accent:#F7849A; --accent-ink:#F7849A; --accent-soft:#233A39;
-  --green:#F7849A; --green-ink:#9EDCDB; --green-soft:#23403F;
-  --sun:#F5C94A; --warn:#F5C94A; --warn-dot:#F5C94A; --warn-soft:#3A3220; --pink-soft:#41262D; --shadow:none;
+    --bg:#1E1E1F; --surface:#282828; --surface-2:#252D40; --line:#3C4252;
+    --text:#F4F6FB; --muted:#BDC3D1; --accent:#7BA2F5; --accent-ink:#93B3F8; --accent-soft:#24335A;
+    --green:#7BA2F5; --green-ink:#B9CDFB; --green-soft:#263A68;
+    --sun:#0243C4; --warn:#F5C94A; --warn-dot:#F5C94A; --warn-soft:#3A3220; --pink-soft:#2C4173; --erro:#F7849A; --nome:#F7849A; --shadow:none;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#1F1D1B; --surface:#2B2B2B; --surface-2:#253634; --line:#423D37;
-  --text:#FFFBEE; --muted:#CFC7B8; --accent:#F7849A; --accent-ink:#F7849A; --accent-soft:#233A39;
-  --green:#F7849A; --green-ink:#9EDCDB; --green-soft:#23403F;
-  --sun:#F5C94A; --warn:#F5C94A; --warn-dot:#F5C94A; --warn-soft:#3A3220; --pink-soft:#41262D; --shadow:none;
+    --bg:#1E1E1F; --surface:#282828; --surface-2:#252D40; --line:#3C4252;
+    --text:#F4F6FB; --muted:#BDC3D1; --accent:#7BA2F5; --accent-ink:#93B3F8; --accent-soft:#24335A;
+    --green:#7BA2F5; --green-ink:#B9CDFB; --green-soft:#263A68;
+    --sun:#0243C4; --warn:#F5C94A; --warn-dot:#F5C94A; --warn-soft:#3A3220; --pink-soft:#2C4173; --erro:#F7849A; --nome:#F7849A; --shadow:none;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -50,7 +51,8 @@ header.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height
 .wordmark .o{color:var(--green)}
 .wordmark .c{color:var(--text)}
 .brand-sub{display:block;color:var(--muted);font-size:12px;margin-top:3px}
-.brand-sub a{color:var(--accent-ink);text-decoration:none;font-weight:600}
+.brand-sub a{color:var(--nome);text-decoration:none;font-weight:600}
+.brand-sub a.org{color:var(--accent-ink)}
 .brand small{display:block;color:var(--muted);font-size:12px}
 .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .pill{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}
@@ -67,7 +69,7 @@ nav.steps{position:sticky;top:82px;align-self:start}
 .steps a:hover{background:var(--surface-2);color:var(--text)}
 .steps a.active{background:var(--accent-soft);color:var(--text);font-weight:600}
 .num{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;background:var(--surface)}
-.active .num{background:var(--green);border-color:var(--green);color:#fff}
+.active .num{background:var(--green);border-color:var(--green);color:var(--surface)}
 .steps a.active{box-shadow:inset 3px 0 0 var(--green)}
 .badge{margin-left:auto;background:var(--warn-soft);color:var(--warn);border-radius:999px;font-size:11px;padding:1px 7px;font-weight:600}
 .badge:empty{display:none}
@@ -102,9 +104,9 @@ button.card:hover{border-color:var(--accent);transform:translateY(-1px)}
 .card .ic{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center}
 .card h3{margin:4px 0 0;font-size:16px}
 .card p{margin:0;color:var(--muted);font-size:14px}
-.card.primary{background:var(--sun);border-color:var(--sun);color:#2B2B2B}
+.card.primary{background:var(--sun);border-color:var(--sun);color:#fff}
 .card.primary p{color:inherit;opacity:.85}
-.card.primary .ic{background:rgba(255,255,255,.55);color:#2B2B2B}
+.card.primary .ic{background:rgba(255,255,255,.18);color:#fff}
 .section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 12px}
 .section-title h2{font-size:16px;margin:0}
 .section-title span{color:var(--muted);font-size:13px}
@@ -134,6 +136,14 @@ input:disabled,select:disabled{opacity:.5}
 .alert{display:flex;gap:10px;background:var(--warn-soft);border-radius:var(--radius);padding:12px 14px;font-size:14px}
 .alert .t{display:block;font-weight:600;margin-bottom:2px}
 .save-warn{margin-top:22px}
+.bloco{border:1px solid var(--line);border-radius:10px;padding:0;margin:0 18px 14px;min-width:0}
+.bloco > header{background:var(--surface-2);padding:8px 14px;border-radius:9px 9px 0 0;font-size:14px;font-weight:600}
+.bloco > header small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.bloco > .fields{padding:14px}
+.diario{border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.pend{padding:12px 18px;border-bottom:1px solid var(--line);background:var(--warn-soft);font-size:13px}
+.pend div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.sit{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
 .alert ul{margin:6px 0 0;padding-left:18px}
 .panel > .tip{margin:12px 18px 0}
 .auto{background:var(--accent-soft);border-radius:8px;padding:9px 11px;font-size:14px}
@@ -156,7 +166,7 @@ input:disabled,select:disabled{opacity:.5}
 .btn.sm{padding:5px 10px;font-size:12px}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
 .btn.pri:hover{filter:brightness(1.07)}
-.btn.danger{border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{border-color:var(--erro);color:var(--erro)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;background:var(--bg);cursor:pointer;user-select:none}
 .tag.on{background:var(--pink-soft);border-color:var(--accent);color:var(--text)}
@@ -230,7 +240,7 @@ tr.warn td{background:var(--warn-soft)}
 td.empty-row{text-align:center;color:var(--muted);padding:22px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn-dot);margin-right:6px}
 .dot.ok{background:#3BA99C}
-.dot.err{background:var(--accent)}
+.dot.err{background:var(--erro)}
 .ok{color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .filters select{width:auto;min-width:130px;padding:7px 10px;font-size:13px}
@@ -266,9 +276,12 @@ td.empty-row{text-align:center;color:var(--muted);padding:22px}
 /* Aviso rápido */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.toast.err{background:var(--accent);color:#fff}
+.toast.err{background:#C7254F;color:#fff}
 
 #novidades{max-width:1180px;margin:0 auto 24px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--accent,#2b6cb0);border-radius:6px;font-size:13px}
+.creditos{margin-top:22px;font-size:13px;color:var(--muted)}
+.creditos b{color:var(--text)}
+.creditos p{margin:4px 0 0}
 footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 18px}
 
 /* Celular */
@@ -294,7 +307,7 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <span><a class="wordmark" href="#inicio" data-v="inicio" style="text-decoration:none"><span class="o">Onco</span><span class="c">Custo</span></a><span class="brand-sub">Custos na perspectiva do SUS · por <a href="https://github.com/isabelagsantos" target="_blank" rel="noopener">Isabela Santos</a></span></span>
+      <span><a class="wordmark" href="#inicio" data-v="inicio" style="text-decoration:none"><span class="o">Onco</span><span class="c">Custo</span></a><span class="brand-sub">Custos na perspectiva do SUS · por <a href="https://github.com/isabelagsantos" target="_blank" rel="noopener">Isabela Santos</a> · Projeto VICTORIA · <a class="org" href="https://oncotag.com.br/" target="_blank" rel="noopener">OncoTag</a></span></span>
     </div>
     <div class="top-right">
       <span class="pill hide-sm" id="pill-proj">Nenhum projeto aberto</span>
@@ -376,6 +389,14 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
           <tbody id="bases-status"><tr><td colspan="4" class="empty-row">Carregando bases…</td></tr></tbody>
         </table></div>
       </div>
+
+      <div class="panel creditos"><div class="body">
+        <b>Sobre o projeto</b>
+        <p>O OncoCusto foi desenvolvido dentro do <b>Projeto VICTORIA</b>, da <a href="https://oncotag.com.br/" target="_blank" rel="noopener">OncoTag</a>: estudo de validação do <b>Painel ElasTag</b> em câncer de mama triplo negativo e câncer de ovário.</p>
+        <p><b>Criação e manutenção da ferramenta:</b> Isabela Santos.</p>
+        <p><b>Coordenação do estudo:</b> Prof. Dr. Eduardo Candido Batista (Faculdade de Medicina da UFMG). <b>Subcoordenação:</b> Dra. Letícia da Conceição Braga e Dr. Pedro Villar.</p>
+        <p><b>Apoio e financiamento do estudo:</b> CNPq (406318/2024-7).</p>
+      </div></div>
     </section>
 
     <!-- ================= CONFERIR NO SIGTAP ================= -->
@@ -540,6 +561,16 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
             <div class="checks"><label class="check"><input type="checkbox" data-lock data-same>Mesma data da entrada anterior</label><label class="check"><input type="checkbox" data-lock data-same-field="data_pedido">Mesma data do pedido</label><label class="check"><input type="checkbox" data-lock data-unk="Data não informada">Data desconhecida</label><label class="check"><input type="checkbox" data-lock data-unk="Preencher posteriormente">Preencher posteriormente</label></div>
             <div class="hint hidden" id="proc-posterior" style="margin-top:6px">⚠ <span>Data pendente: a entrada fica com aviso até a data ser preenchida (use Editar na Revisão).</span></div></div>
           <div class="f"><label>Quantidade <span class="req">*</span></label><input type="number" data-k="quantidade" value="1" min="1"></div>
+          <div class="f full diario hidden" id="proc-diario-box">
+            <label class="check"><input type="checkbox" id="proc-diario">Criar um registro por dia de internação (diárias, intercorrências clínicas e outros pagos por dia)</label>
+            <div class="hidden" id="proc-diario-cont">
+              <div class="fields" style="margin-top:8px">
+                <div class="f"><label>Internação <span class="req">*</span></label><select id="proc-diario-aih"></select></div>
+                <div class="f"><label class="check" style="margin-top:22px"><input type="checkbox" id="proc-diario-alta">Incluir o dia da alta</label><span class="help">Pelo Manual do SIH, o dia da saída só conta em óbito, transferência, permanência ou alta no mesmo dia da entrada.</span></div>
+              </div>
+              <div class="info" style="margin-top:8px" id="proc-diario-info"></div>
+            </div>
+          </div>
           <div class="f hidden" id="proc-birads"><label>BI-RADS <span class="opt">(opcional)</span></label><select data-k="birads"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>4A</option><option>4B</option><option>4C</option><option>5</option><option>6</option><option>Não informado</option></select><span class="help">Categoria do laudo de mamografia, ultrassonografia ou ressonância das mamas.</span></div>
           <div class="f"><label>Local do ato <span class="opt">(automático)</span></label><div class="auto" id="proc-local">Ambulatorial<small>Preenchido pelo site: compara a data de realização com as internações cadastradas</small></div></div>
         </div>
@@ -555,26 +586,41 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
       </div>
 
       <div class="panel">
-        <h2>AIH, APAC e radioterapia <small>· preencha quando se aplicar</small> <button type="button" class="qm" aria-label="Quando preencher AIH, APAC e radioterapia">?</button></h2>
-        <div class="tip"><b>Quando preencher cada campo</b>
+        <h2>Internação, APAC e radioterapia <small>· preencha só o bloco que se aplica</small> <button type="button" class="qm" aria-label="Quando preencher cada bloco">?</button></h2>
+        <div class="tip"><b>Quando preencher cada bloco</b>
           <ul style="margin:6px 0 0;padding-left:18px">
-            <li><b>Nº da AIH</b>: só para o que foi feito durante uma internação (cirurgia, diárias, OPM, exames da internação). A AIH precisa estar cadastrada em Internações. O local do ato (hospitalar ou ambulatorial) é definido pelas datas, mesmo sem este campo.</li>
-            <li><b>Tipo de AIH</b> e <b>Ordem na AIH</b>: quando a internação tem mais de um procedimento principal (AIH de cirurgias múltiplas ou de procedimentos sequenciais). A ordem é a posição do procedimento na AIH (1 = principal).</li>
-            <li><b>Nº ou data da APAC</b>: quimioterapia, hormonioterapia e radioterapia (procedimentos 03.04). Opcional.</li>
-            <li><b>Início, término e nº de sessões</b>: só radioterapia. O término vira a data do custo.</li>
-            <li>Consultas, exames e outros procedimentos ambulatoriais: deixe este bloco em branco.</li>
+            <li><b>Internação (AIH)</b>: tudo o que foi feito durante uma internação (exames, diárias, procedimentos clínicos, cirurgias, OPM). O site preenche o Nº e o Tipo pela data de realização.</li>
+            <li><b>APAC</b>: quimioterapia, hormonioterapia e radioterapia (procedimentos 03.04).</li>
+            <li><b>Radioterapia</b>: início, término e sessões. O término vira a data do custo.</li>
+            <li>Consultas e exames ambulatoriais: deixe os três blocos em branco.</li>
           </ul></div>
-        <div class="body fields three">
-          <div class="f"><label>Nº da AIH</label><select data-k="aih" id="proc-aih"><option value="">Nenhuma</option></select></div>
-          <div class="f"><label>Tipo de AIH</label><select data-k="tipo_aih"><option value="">—</option><option>Comum</option><option>Sequenciais em oncologia (04.15.02.005-0)</option><option>Cirurgias múltiplas (04.15.01.001-2)</option><option>Outras sequenciais (04.15.02.003-4)</option><option>Outro tipo…</option></select><span class="help">Lista completa a definir.</span></div>
-          <div class="f"><label>Ordem na AIH</label><input type="number" data-k="ordem_aih" min="1"></div>
-          <div class="f full"><div class="info">ℹ As AIH desta lista vêm da aba Internações. Cadastre lá a internação antes de vincular a cirurgia. <button class="linkbtn" data-v="internacoes">Ir para Internações</button></div></div>
-          <div class="f full"><label>Nº ou data da APAC <span class="opt">(opcional)</span> <button type="button" class="qm" aria-label="Para que serve o nº da APAC">?</button></label>
-            <div class="tip"><b>Campo opcional, mas útil.</b> A APAC de quimioterapia e hormonioterapia vale até 3 competências (inicial e continuidade); a de radioterapia é única, com validade de 3 meses e faturada uma vez ao final do tratamento (Manual de Bases Técnicas da Oncologia, 30ª ed.). Com o número (ou a data de autorização) o site agrupa os registros da mesma APAC, avisa quando ela passa de 3 competências e confere se o procedimento secundário está na mesma APAC do principal. Sem ele, o cálculo continua normal, só sem essas conferências. Use o mesmo texto em todos os registros da mesma APAC.</div>
-            <input type="text" data-k="apac" placeholder="Ex.: 3526123456789 ou 05/03/2026"></div>
-          <div class="f"><label>Início do tratamento</label><input type="date" data-k="rt_inicio"></div>
-          <div class="f"><label>Término do tratamento</label><input type="date" data-k="rt_fim"></div>
-          <div class="f"><label>Nº de sessões</label><input type="number" data-k="rt_sessoes" placeholder="Radioterapia"></div>
+        <div style="height:14px"></div>
+        <div class="bloco">
+          <header>Internação (AIH)<small>Só para o que foi feito durante uma internação.</small></header>
+          <div class="fields three">
+            <div class="f"><label>Nº da AIH</label><select data-k="aih" id="proc-aih"><option value="">Nenhuma</option></select><label class="check"><input type="checkbox" data-lock data-same>Mesma AIH da entrada anterior</label></div>
+            <div class="f"><label>Tipo de AIH</label><select data-k="tipo_aih" id="proc-tipo-aih"><option value="">—</option><option>Comum</option><option>Sequenciais em oncologia (04.15.02.005-0)</option><option>Cirurgias múltiplas (04.15.01.001-2)</option><option>Outras sequenciais (04.15.02.003-4)</option><option>Outro tipo…</option></select><label class="check"><input type="checkbox" data-lock data-same>Mesmo tipo da entrada anterior</label></div>
+            <div class="f"><label>Ordem na AIH</label><input type="number" data-k="ordem_aih" min="1"><label class="check"><input type="checkbox" data-lock data-same>Mesma ordem da entrada anterior</label><span class="help">Só em cirurgias múltiplas ou sequenciais: 1 = principal.</span></div>
+            <div class="f full"><span class="help">Só muda o valor quando a AIH tem vários procedimentos principais (cirurgias múltiplas ou sequenciais). Nos demais casos, como internação clínica ou uma só cirurgia, use Comum. “Outro tipo” é calculado como Comum.</span></div>
+            <div class="f full hidden" id="proc-aih-info"></div>
+            <div class="f full"><div class="info">ℹ <span>As AIH desta lista vêm da aba Internações. Cadastre lá a internação antes de registrar o que foi feito nela. <button class="linkbtn" data-v="internacoes">Ir para Internações</button></span></div></div>
+          </div>
+        </div>
+        <div class="bloco">
+          <header>APAC<small>Só quimioterapia, hormonioterapia e radioterapia (03.04).</small></header>
+          <div class="fields">
+            <div class="f full"><label>Nº ou data da APAC <span class="opt">(opcional)</span> <button type="button" class="qm" aria-label="Para que serve o nº da APAC">?</button></label>
+              <div class="tip"><b>Campo opcional, mas útil.</b> A APAC de quimioterapia e hormonioterapia vale até 3 competências (inicial e continuidade); a de radioterapia é única, com validade de 3 meses e faturada uma vez ao final do tratamento (Manual de Bases Técnicas da Oncologia, 30ª ed.). Com o número (ou a data de autorização) o site agrupa os registros da mesma APAC, avisa quando ela passa de 3 competências e confere se o procedimento secundário está na mesma APAC do principal. Sem ele, o cálculo continua normal, só sem essas conferências. Use o mesmo texto em todos os registros da mesma APAC.</div>
+              <input type="text" data-k="apac" placeholder="Ex.: 3526123456789 ou 05/03/2026"><label class="check"><input type="checkbox" data-lock data-same>Mesma APAC da entrada anterior</label></div>
+          </div>
+        </div>
+        <div class="bloco">
+          <header>Radioterapia<small>Só radioterapia (03.04.01).</small></header>
+          <div class="fields three">
+            <div class="f"><label>Início do tratamento</label><input type="date" data-k="rt_inicio"><label class="check"><input type="checkbox" data-lock data-same>Mesmo início da entrada anterior</label></div>
+            <div class="f"><label>Término do tratamento</label><input type="date" data-k="rt_fim"><label class="check"><input type="checkbox" data-lock data-same>Mesmo término da entrada anterior</label></div>
+            <div class="f"><label>Nº de sessões</label><input type="number" data-k="rt_sessoes"><label class="check"><input type="checkbox" data-lock data-same>Mesmo nº de sessões da entrada anterior</label></div>
+          </div>
         </div>
       </div>
 
@@ -615,7 +661,7 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
         <div class="body fields three">
           <div class="f"><label>Prontuário <span class="req">*</span></label><input type="text" data-k="prontuario"><label class="check"><input type="checkbox" data-lock data-same>Mesmo paciente da entrada anterior</label><span class="help">Paciente sem prontuário: digite o código do paciente (ex.: PCM001), como ele aparece nas outras abas.</span></div>
           <div class="f"><label>Nº da AIH <span class="req">*</span></label><input type="text" data-k="aih" placeholder="Ex.: Cirurgia 1"></div>
-          <div class="f"><label>Tipo de AIH <span class="req">*</span></label><select data-k="tipo_aih"><option>Comum</option><option>Sequenciais em oncologia (04.15.02.005-0)</option><option>Cirurgias múltiplas (04.15.01.001-2)</option><option>Outras sequenciais (04.15.02.003-4)</option><option>Outro tipo…</option></select><span class="help">Lista completa a definir.</span></div>
+          <div class="f"><label>Tipo de AIH <span class="req">*</span></label><select data-k="tipo_aih"><option>Comum</option><option>Sequenciais em oncologia (04.15.02.005-0)</option><option>Cirurgias múltiplas (04.15.01.001-2)</option><option>Outras sequenciais (04.15.02.003-4)</option><option>Outro tipo…</option></select><span class="help">Só muda o valor quando a AIH tem vários procedimentos principais (cirurgias múltiplas ou sequenciais). Nos demais casos, como internação clínica ou uma só cirurgia, use Comum. “Outro tipo” é calculado como Comum.</span></div>
           <div class="f"><label>Data de entrada <span class="req">*</span></label><input type="date" data-k="data_entrada"></div>
           <div class="f"><label>Data de alta <span class="req">*</span></label><input type="date" data-k="data_alta"></div>
           <div class="f"><label>Motivo de saída <span class="req">*</span></label><select data-k="motivo_saida"><option>Alta</option><option>Transferência</option><option>Óbito</option><option>Permanência</option></select></div>
@@ -728,6 +774,7 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
           <label class="check"><input type="checkbox" id="fl-outras" checked>Contar as outras abas</label>
           <button class="btn sm" id="fl-limpar" type="button">Limpar filtros</button>
         </div>
+        <div class="pend hidden" id="rev-pend"></div>
         <div class="table-wrap"><table>
           <thead id="rev-head"></thead>
           <tbody data-rows="rev"></tbody>
@@ -799,7 +846,7 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
       <button class="back" data-v="inicio">← Voltar ao início</button>
       <div class="page-head"><div><div class="eyebrow">Ajuda</div><h1>Dúvidas, sugestões e contato</h1><p>Encontrou um erro ou tem uma ideia?</p></div></div>
       <div class="panel"><div class="body">
-        <p>Escreva para o e-mail público no perfil da idealizadora no GitHub: <a href="https://github.com/isabelagsantos" target="_blank" rel="noopener">github.com/isabelagsantos</a>.</p>
+        <p>Escreva para o e-mail público no perfil da criadora da ferramenta no GitHub: <a href="https://github.com/isabelagsantos" target="_blank" rel="noopener">github.com/isabelagsantos</a>.</p>
         <p>Ao relatar um problema, informe a <b>versão do site</b> (rodapé da página e aba Parâmetros da planilha) e, se possível, a mensagem do aviso. <b>Não envie dados de pacientes.</b></p>
         <p class="help" id="contato-versao"></p>
       </div></div>
@@ -809,7 +856,8 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
 </div>
 
 <footer>
-  <span><b>OncoCusto</b> · Idealização, propriedade e manutenção: <a href="https://github.com/isabelagsantos" target="_blank" rel="noopener">Isabela Santos</a></span>
+  <span><b>OncoCusto</b> · Criação e manutenção: <a href="https://github.com/isabelagsantos" target="_blank" rel="noopener">Isabela Santos</a></span>
+  <span>Projeto VICTORIA · <a href="https://oncotag.com.br/" target="_blank" rel="noopener">OncoTag</a></span>
   <span>Site estático · cálculo no navegador</span>
   <span id="ft-sigtap">SIGTAP —</span><span id="ft-bps">BPS —</span><span id="ft-versao">Versão do site —</span>
 </footer>
@@ -831,10 +879,10 @@ footer{max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:var(--muted);
 const MANUTENCAO = { ativo: false, inicio: "2026-10-20", dias_uteis: 5 };
 
 const CONFIG = {
-  versaoSite: "0.8",
+  versaoSite: "0.9",
   /* Aviso de novidades no fim da página: some sozinho 1 mês depois de publicadoEm (AAAA-MM-DD). Ao publicar uma nova versão, atualize as duas linhas. */
-  publicadoEm: "2026-11-16",
-  novidades: "Revisão separada em Procedimentos, Internações e Medicamentos, com filtros que ficam salvos, ordem por data e totais que seguem os filtros; novas situações CP (consultar profissional competente) e CI (cálculo por inferência); só uma situação por entrada; data de realização \"Preencher posteriormente\"; campo BI-RADS; avisos de possível duplicidade e de AIH sobrepostas; código do paciente obrigatório; data de referência do BPS e base BPS 10/2026 retiradas.",
+  publicadoEm: "2026-12-30",
+  novidades: "AIH e situação IA preenchidas pelas datas da internação; um registro por dia de internação; bloco de internação, APAC e radioterapia reorganizado; datas obrigatórias no salvamento; botão para marcar como AP o que ficou para preencher depois; definição das situações ao passar o mouse; novo nome do arquivo exportado; cores da OncoTag e créditos do Projeto VICTORIA.",
   pastas: ["dados/", ""],               // procura primeiro em dados/, depois na raiz do repositório
   sigtap: {
     "10/2026": { proc: "sigtap_procedimentos_10_2026.json", compat: "sigtap_compatibilidade_10_2026.json" },
@@ -1050,14 +1098,27 @@ function popularBases(){
 }
 
 const DESC_FI = "Feito em outro serviço e não pago pela instituição que fez o pedido. Ex.: a paciente chega com a mamografia já feita e entrega as imagens ou o laudo (marque FI). Não marque FI quando a instituição manda o exame para fora e paga por ele (ex.: IHQ e anatomopatológico em laboratório externo).";
-const SIGLAS_PADRAO = [["N","Normal",""],["AP","Apenas no prontuário",""],["IA","Incluído na AIH",""],["AE","Apenas nos exames",""],["D","Dúvida",""],["DP","Duplicado no prontuário",""],["DE","Duplicado nos exames",""],["FI","Fora da instituição",DESC_FI],["NC","Não em conjunto",""],["RP","Realizado só no prontuário",""],["SC","Sem correspondência",""],["SS","Sem SIGTAP no prontuário",""],
+const SIGLAS_PADRAO = [
+  ["N","Normal","Sem observação especial (padrão)."],
+  ["AP","Apenas no prontuário","Está no prontuário, mas não nos exames. Custo 0,00."],
+  ["IA","Incluído na AIH","Item feito na internação e já coberto pela AIH. Custo 0,00."],
+  ["AE","Apenas nos exames","Está nos exames, mas não no prontuário."],
+  ["D","Dúvida","Verificar depois com outro profissional."],
+  ["DP","Duplicado no prontuário","Aparece duas vezes no prontuário e uma nos exames. A primeira linha tem custo; as repetições, 0,00."],
+  ["DE","Duplicado nos exames","Aparece duas vezes nos exames e uma no prontuário."],
+  ["FI","Fora da instituição",DESC_FI],
+  ["NC","Não em conjunto","Feito ou retirado depois da data do resto do conjunto."],
+  ["RP","Realizado só no prontuário","Realizado, mas ausente de outra aba pertinente."],
+  ["SC","Sem correspondência","Código SIGTAP sem nome correspondente em outra aba."],
+  ["SS","Sem SIGTAP no prontuário","Está nos exames e no prontuário, sem código SIGTAP."],
   ["CP","Consultar profissional competente","Registro que precisa ser conferido com um profissional da área. A observação livre passa a ser obrigatória."],
   ["CI","Cálculo por inferência","Quantidade de comprimidos (ou outra unidade) calculada a partir das caixas informadas na receita. Marcada sozinha em Medicamentos."]];
+const defSit = sg => { const x = siglas().find(l => l[0] === sg); return x ? `${x[1]}${x[2] ? ": " + x[2] : ""}` : sg; };
 const SO_MED = new Set(["CI"]);
 /* Usa situacao.json e completa com as siglas novas, se o arquivo publicado ainda não as tiver */
 function siglas(){
   if (!DB.situacao) return SIGLAS_PADRAO;
-  const l = DB.situacao.map(s => [s.sigla, s.nome, s.sigla === "FI" ? DESC_FI : s.descricao]);
+  const l = DB.situacao.map(s => [s.sigla, s.nome, s.sigla === "FI" ? DESC_FI : s.descricao || SIGLAS_PADRAO.find(p => p[0] === s.sigla)?.[2] || ""]);
   SIGLAS_PADRAO.forEach(p => { if (!l.some(x => x[0] === p[0])) l.push(p); });
   return l;
 }
@@ -1068,7 +1129,7 @@ function renderSituacoes(){
   });
   $$("[data-tags]").forEach(el => {
     const emProc = el.closest(".view")?.id === "v-procedimentos";
-    el.innerHTML = l.filter(([s]) => !(emProc && SO_MED.has(s))).map(([s, n]) => `<span class="tag" data-s="${esc(s)}" title="${esc(n)}">${esc(s)}</span>`).join("");
+    el.innerHTML = l.filter(([s]) => !(emProc && SO_MED.has(s))).map(([s, n, d]) => `<span class="tag" data-s="${esc(s)}" title="${esc(n + (d ? ": " + d : ""))}">${esc(s)}</span>`).join("");
   });
   const fs = $("#fl-sit"); fs.innerHTML = `<option value="">Situação</option>` + l.map(([s, n]) => `<option value="${esc(s)}">${esc(s)} · ${esc(n)}</option>`).join("");
 }
@@ -1119,7 +1180,9 @@ function aplicarTrava(cb){
   const field = $("[data-k]", f);
   if (!field || !cb.checked) return;
   if (cb.dataset.same !== undefined){
-    const u = ultimoCom(field.dataset.k);
+    const bloco = CAMPOS_BLOCO.has(field.dataset.k);
+    const u = bloco ? ultimoBloco(field.dataset.k, prontForm(cb.closest(".view"))) : ultimoCom(field.dataset.k);
+    if (!u && bloco){ toast("Este paciente ainda não tem valor informado neste campo."); cb.checked = false; return; }
     if (!u){ toast(COL_DATA.has(field.dataset.k) ? "Ainda não há data informada em entradas anteriores." : "Ainda não há entrada anterior neste projeto."); cb.checked = false; return; }
     if (field.dataset.k === "observacao_usuario" && !String(u.v ?? "").trim() && obsObrigatoria(cb.closest(".view"))) { toast("A entrada anterior não tem observação, e esta entrada exige uma (código sem correspondência ou situação CP). Escreva a observação.", true); cb.checked = false; return; }
     field.value = u.v ?? "";
@@ -1276,7 +1339,7 @@ function renderOPM(){
   if (!selProc || !ehOPM(selProc.co_procedimento)) { painel.classList.add("hidden"); return; }
   painel.classList.remove("hidden");
   const v = $("#v-procedimentos");
-  const pront = $("[data-k=prontuario]", v).value.trim();
+  const pront = prontForm(v);
   const sel = $("#opm-principal"), atual = sel.value;
   const cands = state.procs.filter(e => e.prontuario === pront && !ehOPM(e.co_procedimento));
   const unicos = [...new Map(cands.map(e => [e.co_procedimento, e])).values()];
@@ -1329,6 +1392,7 @@ function escolherProc(p, quieto){
   } else if (ssAuto) { if (tagSS) tagSS.classList.remove("on"); ssAuto = false; aviso.classList.add("hidden"); }
 }
 function renderProcInfo(){
+  renderDiario();
   const box = $("#proc-info");
   if (!selProc) { box.classList.add("hidden"); box.innerHTML = ""; renderOPM(); return; }
   const p = selProc;
@@ -1352,23 +1416,81 @@ function renderProcInfo(){
 }
 
 /* Local do ato: dentro do período de uma internação do mesmo prontuário → Hospitalar */
-function internacaoDe(pront, data){
+function internacaoDe(pront, data, preferida){
   if (!pront || !/^\d{4}-\d{2}-\d{2}$/.test(data || "")) return null;
-  return state.ints.find(i => i.prontuario === pront && i.data_entrada && i.data_alta && i.data_entrada <= data && data <= i.data_alta) || null;
+  const L = state.ints.filter(i => i.prontuario === pront && i.data_entrada && i.data_alta && i.data_entrada <= data && data <= i.data_alta);
+  return L.find(i => i.aih === preferida) || L[0] || null;
 }
+/* Paciente do formulário: sem prontuário, vale o código */
+const prontForm = v => $('input[data-unk="Sem prontuário"]', v)?.checked ? $("[data-k=codigo_paciente]", v).value.trim() : $("[data-k=prontuario]", v).value.trim();
+const autoDe = e => new Set(String(e.preenchimento_auto || "").split("; ").filter(Boolean));
+let aihForm = false, tipoForm = false;   // o Nº e o Tipo de AIH do formulário foram preenchidos pelo site
+const travado = el => $$("input[data-lock]", el.closest(".f")).some(c => c.checked);
+function dadosAIH(){
+  const v = $("#v-procedimentos"), pront = prontForm(v), aih = $("#proc-aih").value, tipo = $("#proc-tipo-aih"), box = $("#proc-aih-info");
+  const L = aih ? state.ints.filter(i => i.aih === aih && (!pront || i.prontuario === pront)) : [];
+  const i = L.length === 1 ? L[0] : null;
+  if (i) { tipo.value = i.tipo_aih || ""; tipo.disabled = true; tipoForm = true; }
+  else { if (tipoForm && !travado(tipo)) tipo.value = ""; tipoForm = false; tipo.disabled = travado(tipo); }
+  box.classList.toggle("hidden", !i);
+  box.innerHTML = i ? `<div class="auto">AIH ${esc(i.aih)} · entrada ${dataBR(i.data_entrada)} · alta ${dataBR(i.data_alta)} · ${esc(i.motivo_saida)} · ${esc(i.tipo_aih)}<small>Dados da internação cadastrada (o tipo vem dela)</small></div>` : "";
+}
+/* Um registro por dia de internação */
+const podeDiario = c => !!c && !/^(04|07)/.test(c) && !ehAPACqt(c) && c !== SC_PROC && c !== "0802010199" && c !== "0304080020";
+const saidaConta = i => i.data_entrada === i.data_alta || /Óbito|Transferência|Permanência/.test(i.motivo_saida || "");
+function diasDe(i, comAlta){
+  const L = [], d = new Date(i.data_entrada + "T00:00:00Z"), fim = i.data_alta;
+  for (let n = 0; n < 1000; n++, d.setUTCDate(d.getUTCDate() + 1)){
+    const x = d.toISOString().slice(0, 10);
+    if (x > fim || (x === fim && !comAlta && x !== i.data_entrada)) break;
+    L.push(x);
+  }
+  return L;
+}
+function renderDiario(){
+  const v = $("#v-procedimentos"), box = $("#proc-diario-box"), cb = $("#proc-diario"), dt = $("[data-k=data_realizacao]", v), f = dt.closest(".f");
+  const pront = prontForm(v), L = state.ints.filter(i => i.prontuario === pront && ehData(i.data_entrada) && ehData(i.data_alta) && i.data_alta >= i.data_entrada);
+  const ok = !!selProc && podeDiario(selProc.co_procedimento) && L.length > 0 && editando?.lista !== "procs";
+  box.classList.toggle("hidden", !ok);
+  if (!ok) cb.checked = false;
+  $("#proc-diario-cont").classList.toggle("hidden", !cb.checked);
+  if (!cb.checked) { if (dt.dataset.diario) { delete dt.dataset.diario; syncLocks(f); syncGroup($(".checks", f)); } return; }
+  $$("input[type=checkbox]", f).forEach(c => { c.checked = false; c.disabled = true; });
+  dt.value = ""; dt.disabled = true; dt.dataset.diario = "1";
+  $("#proc-posterior").classList.add("hidden");
+  const sel = $("#proc-diario-aih"), atual = sel.value || $("#proc-aih").value;
+  sel.innerHTML = `<option value="">Escolha…</option>` + L.map(i => `<option value="${esc(i.aih)}">${esc(i.aih)} · ${dataBR(i.data_entrada)} a ${dataBR(i.data_alta)}</option>`).join("");
+  sel.value = L.some(i => i.aih === atual) ? atual : L.length === 1 ? L[0].aih : "";
+  const i = L.find(x => x.aih === sel.value), alta = $("#proc-diario-alta"), info = $("#proc-diario-info");
+  if (!i) { alta.dataset.aih = ""; info.textContent = "Escolha a internação."; return; }
+  if (alta.dataset.aih !== pront + "|" + i.aih) { alta.dataset.aih = pront + "|" + i.aih; alta.checked = saidaConta(i); }
+  if ($("#proc-aih").value !== i.aih) { $("#proc-aih").value = i.aih; aihForm = true; dadosAIH(); }
+  const dias = diasDe(i, alta.checked), c = selProc.co_procedimento, p = selProc;
+  const porDia = POR_DIA.has(c) || /DIARIA/.test(p._n || "");
+  info.innerHTML = `ℹ <span>Serão criados <b>${dias.length}</b> registros, de ${dataBR(dias[0])} a ${dataBR(dias[dias.length - 1])}, cada um com a quantidade informada acima. Datas que já têm este procedimento são puladas.`
+    + (porDia ? "" : ` <b>Confira:</b> este procedimento não está identificado como pago por dia.`)
+    + (p.qtd_max && dias.length > p.qtd_max ? ` <b>O SIGTAP limita a ${p.qtd_max}.</b>` : "") + `</span>`;
+}
+["#proc-diario", "#proc-diario-aih", "#proc-diario-alta"].forEach(q => $(q).addEventListener("change", () => { atualizarLocal(); }));
 function atualizarLocal(){
-  const v = $("#v-procedimentos");
-  const pront = $("[data-k=prontuario]", v).value.trim();
-  const data = $("[data-k=data_realizacao]", v).value;
-  const i = internacaoDe(pront, data);
+  const v = $("#v-procedimentos"), pront = prontForm(v), data = $("[data-k=data_realizacao]", v).value, sel = $("#proc-aih");
+  popularAIH();
+  if (!travado(sel)) {
+    const i = internacaoDe(pront, data, aihForm ? "" : sel.value);
+    if (i && (!sel.value || aihForm)) { sel.value = i.aih; aihForm = true; }
+    else if (!i && aihForm && !$("#proc-diario").checked) { sel.value = ""; aihForm = false; }
+  }
+  renderDiario();
+  dadosAIH();
+  const i = $("#proc-diario").checked ? state.ints.find(x => x.prontuario === pront && x.aih === $("#proc-diario-aih").value) : internacaoDe(pront, data, sel.value);
   $("#proc-local").innerHTML = (i ? `Hospitalar · AIH ${esc(i.aih)}` : "Ambulatorial") + `<small>Preenchido pelo site: compara a data de realização com as internações cadastradas</small>`;
 }
-$("#v-procedimentos").addEventListener("input", e => { if (e.target.matches("[data-k=prontuario],[data-k=data_realizacao]")) atualizarLocal(); });
-$("#v-procedimentos").addEventListener("change", e => { if (e.target.matches("[data-k=prontuario],[data-k=data_realizacao]")) atualizarLocal(); });
+$("#proc-aih").addEventListener("change", () => { aihForm = false; atualizarLocal(); });
 
 function popularAIH(){
-  const sel = $("#proc-aih"), v = sel.value;
-  sel.innerHTML = `<option value="">Nenhuma</option>` + state.ints.map(i => `<option value="${esc(i.aih)}">${esc(i.aih)} · ${esc(i.prontuario)}</option>`).join("");
+  const sel = $("#proc-aih"), v = sel.value, pront = prontForm($("#v-procedimentos"));
+  const lista = [...state.ints].sort((a, b) => (b.prontuario === pront) - (a.prontuario === pront));   // as do paciente primeiro
+  sel.innerHTML = `<option value="">Nenhuma</option>` + lista.map(i => `<option value="${esc(i.aih)}">${esc(i.aih)} · ${esc(i.prontuario)}</option>`).join("");
   sel.value = v;
 }
 
@@ -1378,6 +1500,8 @@ $("#proc-salvar").addEventListener("click", () => {
   const e = ler(v);
   if (!selProc) { toast("Escolha um procedimento da lista.", true); procBusca.focus(); return; }
   if (!fecharProntuario(e)) return;
+  const diario = $("#proc-diario").checked;
+  if (!exigirDatas(v, e, [["data_pedido", "a data do pedido"], ...(diario ? [] : [["data_realizacao", "a data de realização"]])])) return;
   if (selProc.co_procedimento === SC_PROC && !e.observacao_usuario) { toast("Código sem correspondência: a observação livre é obrigatória.", true); $("[data-k=observacao_usuario]", v).focus(); return; }
   if (e.situacao.includes("CP") && !e.observacao_usuario) { toast("Situação CP: a observação livre é obrigatória.", true); $("[data-k=observacao_usuario]", v).focus(); return; }
   if (ehOPM(selProc.co_procedimento) && !e.co_principal_opm) { toast("Escolha o procedimento principal do OPM.", true); $("#opm-principal").focus(); return; }
@@ -1385,17 +1509,42 @@ $("#proc-salvar").addEventListener("click", () => {
   if (!BIRADS.has(selProc.co_procedimento)) e.birads = "";
   e.co_procedimento = selProc.co_procedimento;
   const edit = editando?.lista === "procs" ? state.procs.findIndex(x => x.id === editando.id) : -1;
+  if (diario) { salvarDiario(v, e); return; }
+  const anterior = edit >= 0 ? autoDe(state.procs[edit]) : new Set();
+  e.preenchimento_auto = [aihForm && e.aih ? "AIH" : "", anterior.has("IA") && e.situacao.join() === "IA" ? "IA" : ""].filter(Boolean).join("; ");
   if (duplicataAntes("procs", e, edit >= 0 ? editando.id : null, $("#proc-salvar"))) return;
   const origem = editando?.origem, antes = edit >= 0 ? state.procs[edit] : null;
   if (antes && antes.data_realizacao === "Preencher posteriormente" && ehData(e.data_realizacao) && e.situacao.includes("AP")) toast("Data preenchida: se o exame foi encontrado, retire a situação AP (Apenas no prontuário).", true);
   if (edit >= 0) { const o = state.procs[edit]; Object.assign(e, { id: o.id, usuario: o.usuario, criado_em: o.criado_em, alterado_em: agoraBR() }); state.procs[edit] = e; }
   else { Object.assign(e, { id: uid(), usuario: state.projeto.usuario, criado_em: agoraBR() }); state.procs.push(e); }
   recalcular(); salvarLocal(); renderTudo();
+  const iaNova = autoDe(e).has("IA") && !anterior.has("IA");
   limparTudo(v); ssAuto = false; $("#proc-ss-aviso").classList.add("hidden");
   procBusca.focus();
-  if (!(antes && antes.data_realizacao === "Preencher posteriormente" && ehData(e.data_realizacao) && e.situacao.includes("AP"))) toast(edit >= 0 ? "Alterações salvas." : "Procedimento salvo.");
+  if (!(antes && antes.data_realizacao === "Preencher posteriormente" && ehData(e.data_realizacao) && e.situacao.includes("AP"))) toast((edit >= 0 ? "Alterações salvas." : "Procedimento salvo.") + (iaNova ? " Situação IA marcada: já incluído na AIH." : ""));
   if (origem === "revisao") show("revisao");
 });
+/* Datas: cada campo precisa de uma data ou de uma das caixinhas */
+function exigirDatas(v, e, campos){
+  const falta = campos.filter(([k]) => !e[k]);
+  if (!falta.length) return true;
+  const temCaixa = $(`[data-k=${falta[0][0]}]`, v).closest(".f").querySelector(".check");
+  toast(`Informe ${falta.map(x => x[1]).join(" e ")}${temCaixa ? " (ou marque uma das caixinhas)" : ""}.`, true);
+  $(`[data-k=${falta[0][0]}]`, v).focus();
+  return false;
+}
+function salvarDiario(v, base){
+  const i = state.ints.find(x => x.prontuario === base.prontuario && x.aih === $("#proc-diario-aih").value);
+  if (!i) { toast("Escolha a internação.", true); return; }
+  const tem = new Set(state.procs.filter(x => x.prontuario === base.prontuario && x.co_procedimento === base.co_procedimento).map(x => x.data_realizacao));
+  const dias = diasDe(i, $("#proc-diario-alta").checked), novos = dias.filter(d => !tem.has(d));
+  if (!novos.length) { toast("Todos os dias desta internação já têm este procedimento.", true); return; }
+  novos.forEach(d => state.procs.push({ ...base, situacao: [...base.situacao], data_realizacao: d, aih: i.aih, tipo_aih: i.tipo_aih, preenchimento_auto: "AIH", id: uid(), usuario: state.projeto.usuario, criado_em: agoraBR() }));
+  recalcular(); salvarLocal(); renderTudo();
+  const pulados = dias.length - novos.length;
+  limparTudo(v); ssAuto = false;
+  toast(`${novos.length} registros criados (um por dia)${pulados ? `; ${pulados} ${pulados === 1 ? "dia já existia" : "dias já existiam"}` : ""}.`);
+}
 
 /* =====================================================================
    INTERNAÇÕES
@@ -1405,6 +1554,7 @@ $("#int-salvar").addEventListener("click", () => {
   const v = $("#v-internacoes");
   const e = ler(v);
   if (!e.prontuario || !e.aih) { toast("Informe o prontuário e o nº da AIH.", true); return; }
+  if (!exigirDatas(v, e, [["data_entrada", "a data de entrada"], ["data_alta", "a data de alta"]])) return;
   const edit = editando?.lista === "ints" ? state.ints.findIndex(x => x.id === editando.id) : -1;
   if (state.ints.some((i, n) => n !== edit && i.prontuario === e.prontuario && i.aih === e.aih)) { toast("Esta AIH já está cadastrada para este prontuário.", true); return; }
   if (duplicataAntes("ints", e, edit >= 0 ? editando.id : null, $("#int-salvar"))) return;
@@ -1415,7 +1565,7 @@ $("#int-salvar").addEventListener("click", () => {
   limparTudo(v);
   const sob = sobrepostas(e);
   if (sob.length) toast(`Salva, mas atenção: esta internação se sobrepõe à AIH ${sob.map(x => x.aih).join(", ")} do mesmo paciente.`, true);
-  else toast(edit >= 0 ? "Alterações salvas." : "Internação salva.");
+  else { const n = state.ints.find(x => x.id === e.id)?.n_procedimentos; toast((edit >= 0 ? "Alterações salvas." : "Internação salva.") + (n ? ` ${n} ${n === 1 ? "procedimento vinculado" : "procedimentos vinculados"} a esta AIH.` : "")); }
   if (origem === "revisao") show("revisao");
 });
 
@@ -1489,6 +1639,7 @@ $("#med-salvar").addEventListener("click", () => {
   const e = ler(v);
   if (!selMed) { toast("Escolha um medicamento da lista.", true); medBusca.focus(); return; }
   if (!fecharProntuario(e)) return;
+  if (!exigirDatas(v, e, [["data_receita", "a data da receita"], ["data_retirada", "a data de retirada"]])) return;
   if (!e.uf) { toast("Informe a UF de retirada.", true); return; }
   if (selMed.co_catmat === SC_MED && !e.observacao_usuario) { toast("Código sem correspondência: a observação livre é obrigatória.", true); $("[data-k=observacao_usuario]", v).focus(); return; }
   if (e.situacao.includes("CP") && !e.observacao_usuario) { toast("Situação CP: a observação livre é obrigatória.", true); $("[data-k=observacao_usuario]", v).focus(); return; }
@@ -1576,6 +1727,13 @@ function recalcular(){
     if (!e.id) e.id = uid();
     const m = /^Sem prontuário \((.+)\)$/.exec(e.prontuario || ""); if (m) e.prontuario = m[1];   // v0.7 gravava "Sem prontuário (código)"; agora fica só o código
   });
+  /* AIH e IA preenchidas pelo site são refeitas a cada recálculo (a internação pode ter mudado ou sido excluída) */
+  const AUTO_P = new Map(state.procs.map(e => {
+    const a = autoDe(e);
+    if (a.has("AIH")) { e.aih = ""; e.tipo_aih = ""; a.delete("AIH"); }
+    if (a.has("IA") && s?.pronto) { if ((e.situacao || []).join() === "IA") e.situacao = []; a.delete("IA"); }
+    return [e.id, a];
+  }));
   const IDX = new Map(state.procs.map((e, i) => [e.id, i]));
   const ordemReg = (a, b) => (a.data_custo || "").localeCompare(b.data_custo || "") || IDX.get(a.id) - IDX.get(b.id);
   const PX = new Map(), INT = new Map(), VAL = new Map(), AV = new Map(), OB = new Map();
@@ -1593,7 +1751,10 @@ function recalcular(){
     e.classificacao = p?.classificacao ?? "";
     e.vl_sa = p?.vl_sa ?? null; e.vl_sh = p?.vl_sh ?? null; e.vl_sp = p?.vl_sp ?? null; e.vl_tot_hosp = p?.vl_tot_hosp ?? null;
     e.data_custo = ehRT(e.co_procedimento) && ehData(e.rt_fim) ? e.rt_fim : (e.data_realizacao || "");
-    const i = internacaoDe(e.prontuario, e.data_realizacao);
+    const i = internacaoDe(e.prontuario, e.data_realizacao, e.aih);
+    if (i && !e.aih) { e.aih = i.aih; AUTO_P.get(e.id).add("AIH"); }
+    const intInformada = e.aih && (i?.aih === e.aih ? i : state.ints.find(x => x.prontuario === e.prontuario && x.aih === e.aih));
+    if (intInformada) e.tipo_aih = intInformada.tipo_aih;
     e.local_ato = i ? "Hospitalar" : "Ambulatorial";
     e.aih_do_periodo = i?.aih || "";
     if (i) INT.set(e.id, i);
@@ -1689,10 +1850,14 @@ function recalcular(){
     set(e, r2((p.vl_sa || 0) * perm), "APAC", false);
   });
 
-  /* 4. Procedimentos de internação pagos por dia e quimioterapia em SH */
-  ativos.filter(e => POR_DIA.has(e.co_procedimento)).forEach(e => {
-    const p = PX.get(e.id), q = Number(e.quantidade) || 1, m = p.qtd_max || q, perm = Math.min(q, m);
-    if (perm < q) av(e, `Quantidade ${q} acima do máximo do SIGTAP (${m}): cobrado até o limite`);
+  /* 4. Procedimentos de internação pagos por dia e quimioterapia em SH (o máximo vale para a soma dos registros da AIH) */
+  const usadosDia = new Map();
+  ativos.filter(e => POR_DIA.has(e.co_procedimento)).sort(ordemReg).forEach(e => {
+    const p = PX.get(e.id), q = Number(e.quantidade) || 1, int = INT.get(e.id);
+    const k = int ? [e.prontuario, int.aih, e.co_procedimento].join("|") : e.id;
+    const u = usadosDia.get(k) || 0, m = p.qtd_max || Infinity, perm = Math.max(0, Math.min(q, m - u));
+    usadosDia.set(k, u + perm);
+    if (perm < q) av(e, `Acima do máximo do SIGTAP (${m})${int ? " nesta AIH" : ""}: cobrado até o limite`);
     if (!INT.has(e.id)) av(e, "Fora do período de uma AIH cadastrada: cadastre a internação");
     set(e, r2((p.vl_tot_hosp || 0) * perm), "AIH", true);
   });
@@ -1720,6 +1885,7 @@ function recalcular(){
     const ehCir = e => instr(PX.get(e.id)).includes("03") && e.co_procedimento.startsWith("04") && !e.co_procedimento.startsWith("0415");
     const cir = G.filter(ehCir).sort((a, b) => (Number(a.ordem_aih) || 1e9) - (Number(b.ordem_aih) || 1e9) || ordemReg(a, b));
     const pcts = PCT_AIH[tipo];
+    if (pcts) cir.filter(e => e.ordem_aih && cir.some(x => x !== e && Number(x.ordem_aih) === Number(e.ordem_aih))).forEach(e => av(e, `Ordem ${e.ordem_aih} repetida na AIH: confira a ordem dos procedimentos`));
     cir.forEach((e, k) => {
       const p = PX.get(e.id);
       let q = Number(e.quantidade) || 1;
@@ -1766,6 +1932,12 @@ function recalcular(){
     const acomp = G.filter(e => /DIARIA DE ACOMPANHANTE/.test(norm(PX.get(e.id).no_procedimento)));
     const nac = acomp.reduce((a, e) => a + (Number(e.quantidade) || 0), 0);
     if (dias != null && nac > dias) acomp.forEach(e => av(e, `Diárias de acompanhante (${nac}) acima dos dias de internação (${dias}) (Manual do SIH, item 10.1)`));
+  });
+
+  /* IA automática: só no que a regra já considera incluído na AIH (custo 0,00) e sem outra situação escolhida */
+  state.procs.forEach(e => {
+    if (INT.has(e.id) && !(e.situacao || []).length && (OB.get(e.id) || []).includes("Incluído na AIH")) { e.situacao = ["IA"]; AUTO_P.get(e.id).add("IA"); }
+    e.preenchimento_auto = [...AUTO_P.get(e.id)].join("; ");
   });
 
   /* 6. Situações (AP, IA, DP) aplicadas ao valor; depois o incremento */
@@ -1840,6 +2012,7 @@ function recalcular(){
    TABELAS
    ===================================================================== */
 const sit = e => (e.situacao && e.situacao.length ? e.situacao.join(", ") : "N");
+const sitCel = e => (e.situacao?.length ? e.situacao : ["N"]).map(x => `<span class="sit" title="${esc(defSit(x))}">${esc(x)}</span>`).join(", ");
 const avisoCel = a => a ? `<span class="dot"></span>${esc(a)}` : `<span class="ok">—</span>`;
 const btnExcluir = (tipo, id) => `<button class="btn sm" data-del="${tipo}:${id}">Excluir</button>`;
 const btnEditar = (tipo, id) => `<button class="btn sm" data-edit="${tipo}:${id}">Editar</button> `;
@@ -1853,13 +2026,13 @@ function renderTudo(){
   const ps = state.procs.slice(-5).reverse();
   $("[data-rows=proc]").innerHTML = ps.length ? ps.map(e => `<tr${e.aviso ? ' class="warn"' : ""}>
     <td>${acoes("procs", e.id)}</td><td>${esc(e.prontuario)}</td><td>${dataBR(e.data_pedido)}</td><td>${dataBR(e.data_realizacao)}</td><td class="wrap"><span class="mono">${fmtCod(e.co_procedimento)}</span> ${esc(e.no_procedimento)}</td>
-    <td>${esc(e.local_ato)}</td><td>${esc(sit(e))}</td><td class="val">${brl(e.valor_tabela)}</td><td>${avisoCel(e.aviso)}</td></tr>`).join("")
+    <td>${esc(e.local_ato)}</td><td>${sitCel(e)}</td><td class="val">${brl(e.valor_tabela)}</td><td>${avisoCel(e.aviso)}</td></tr>`).join("")
     : vazio(9, "Nenhum procedimento registrado ainda.");
   /* Medicamentos: últimas 5 */
   const ms = state.meds.slice(-5).reverse();
   $("[data-rows=med]").innerHTML = ms.length ? ms.map(e => `<tr${e.aviso ? ' class="warn"' : ""}>
     <td>${acoes("meds", e.id)}</td><td>${esc(e.prontuario)}</td><td>${dataBR(e.data_receita)}</td><td>${dataBR(e.data_retirada)}</td><td class="wrap">${esc(e.medicamento)}</td><td>${esc(qtdUn(e.quantidade, e.unidade))}</td>
-    <td>${esc(sit(e))}</td><td class="val">${brl(e.valor_total)}</td><td>${avisoCel(e.aviso)}</td></tr>`).join("")
+    <td>${sitCel(e)}</td><td class="val">${brl(e.valor_total)}</td><td>${avisoCel(e.aviso)}</td></tr>`).join("")
     : vazio(9, "Nenhum medicamento registrado ainda.");
   /* Internações */
   $("[data-rows=int]").innerHTML = state.ints.length ? state.ints.map(e => `<tr${e.aviso ? ' class="warn"' : ""}>
@@ -1918,8 +2091,8 @@ function linhaRev(l){
   const ini = `<td>${acoes(l.lista, e.id)}</td>${ab}<td>${esc(l.pac)}</td>`;
   const fim = `<td>${avisoCel(l.aviso)}</td>`;
   let meio;
-  if (l.tipo === "proc") meio = `<td>${dataBR(e.data_pedido)}</td><td>${dataBR(e.data_realizacao)}</td><td class="mono">${fmtCod(e.co_procedimento)}</td><td class="wrap">${esc(e.no_procedimento)}${e.birads ? ` · BI-RADS ${esc(e.birads)}` : ""}</td><td>${esc(e.quantidade)}</td><td>${esc(e.local_ato + (e.aih_do_periodo ? " · " + e.aih_do_periodo : ""))}</td><td>${esc(sit(e))}</td><td class="val" title="Valor de tabela com as regras de custeio (APAC, AIH, situações e incremento)">${brl(e.valor_tabela)}</td>`;
-  else if (l.tipo === "med") meio = `<td>${dataBR(e.data_receita)}</td><td>${dataBR(e.data_retirada)}</td><td class="mono">${esc(e.codigo_catmat)}</td><td class="wrap">${esc(e.medicamento)}</td><td>${esc(qtdUn(e.quantidade, e.unidade))}</td><td>${esc(sit(e))}</td><td class="val" title="Mediana do BPS × quantidade">${brl(e.valor_total)}</td>`;
+  if (l.tipo === "proc") meio = `<td>${dataBR(e.data_pedido)}</td><td>${dataBR(e.data_realizacao)}</td><td class="mono">${fmtCod(e.co_procedimento)}</td><td class="wrap">${esc(e.no_procedimento)}${e.birads ? ` · BI-RADS ${esc(e.birads)}` : ""}</td><td>${esc(e.quantidade)}</td><td>${esc(e.local_ato + (e.aih_do_periodo ? " · " + e.aih_do_periodo : ""))}</td><td>${sitCel(e)}</td><td class="val" title="Valor de tabela com as regras de custeio (APAC, AIH, situações e incremento)">${brl(e.valor_tabela)}</td>`;
+  else if (l.tipo === "med") meio = `<td>${dataBR(e.data_receita)}</td><td>${dataBR(e.data_retirada)}</td><td class="mono">${esc(e.codigo_catmat)}</td><td class="wrap">${esc(e.medicamento)}</td><td>${esc(qtdUn(e.quantidade, e.unidade))}</td><td>${sitCel(e)}</td><td class="val" title="Mediana do BPS × quantidade">${brl(e.valor_total)}</td>`;
   else meio = `<td>${esc(e.aih)}</td><td>${esc(e.tipo_aih)}</td><td>${dataBR(e.data_entrada)}</td><td>${dataBR(e.data_alta)}</td><td>${esc(e.motivo_saida)}</td><td>${e.n_procedimentos}</td><td class="val" title="Soma dos procedimentos feitos nesta internação">${brl(l.valor)}</td>`;
   return `<tr${l.aviso ? ' class="warn"' : ""}>${ini}${meio}${fim}</tr>${ABERTAS.has(e.id) ? detalheRevisao(l, REV_COLS[l.tipo].length) : ""}`;
 }
@@ -1933,6 +2106,7 @@ function renderRevisao(){
   const aba = REV.aba;
   $$("#rev-abas button").forEach(b => { b.classList.toggle("on", b.dataset.rt === aba); const n = { proc: state.procs.length, int: state.ints.length, med: state.meds.length }[b.dataset.rt]; b.textContent = `${{ proc: "Procedimentos", int: "Internações", med: "Medicamentos" }[b.dataset.rt]} · ${n}`; });
   $("#rev-head").innerHTML = "<tr>" + REV_COLS[aba].map(c => `<th${/^Valor/.test(c) ? ' style="text-align:right"' : ""}>${c}</th>`).join("") + "</tr>";
+  renderPendentes(aba);
   const L = itensRevisao(aba);
   /* opções dos filtros (os valores escolhidos ficam guardados neste navegador) */
   const opts = (id, rot, vals, k) => { const el = $("#" + id); el.innerHTML = `<option value="">${rot}</option>` + vals.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join(""); el.value = REV[k]; if (el.value !== REV[k]) { el.innerHTML += `<option value="${esc(REV[k])}">${esc(REV[k])} (sem entradas)</option>`; el.value = REV[k]; } };
@@ -1952,7 +2126,8 @@ function renderRevisao(){
     && (aba === "int" || !REV.sit || (l.e.situacao?.length ? l.e.situacao.includes(REV.sit) : REV.sit === "N")) && (!REV.aviso || l.aviso));
   /* ordem: paciente, depois data (crescente ou decrescente); sem data vai para o fim */
   const dir = REV.ordem === "desc" ? -1 : 1;
-  const cmp = (a, b) => (a.pac || "").localeCompare(b.pac || "") || (ehData(a.data) ? 0 : 1) - (ehData(b.data) ? 0 : 1) || dir * (a.data || "").localeCompare(b.data || "") || (a.outros ? 1 : 0) - (b.outros ? 1 : 0);
+  const semData = d => ehData(d) ? 0 : d === "Preencher posteriormente" ? 1 : 2;   // pendentes antes das desconhecidas
+  const cmp = (a, b) => (a.pac || "").localeCompare(b.pac || "") || semData(a.data) - semData(b.data) || dir * (a.data || "").localeCompare(b.data || "") || (a.outros ? 1 : 0) - (b.outros ? 1 : 0);
   const linhas = vis.map(l => ({ ...l, html: linhaRev(l) }));
   const contarOutras = REV.outras && !REV.aviso && !REV.sit && !REV.mesped;
   if (contarOutras && aba !== "int") {
@@ -1984,6 +2159,27 @@ function renderRevisao(){
   $("#st-ent").previousElementSibling.textContent = filtrado ? "Entradas (com os filtros)" : "Entradas";
   $("#st-tot").previousElementSibling.textContent = aba === "int" ? "Total dos procedimentos das internações" : filtrado ? "Total de tabela (com os filtros)" : "Total de tabela";
 }
+/* Coleta da paciente encerrada: o que ficou "Preencher posteriormente" vira AP */
+const pendente = e => e.data_realizacao === "Preencher posteriormente";
+const aceitaAP = e => !(e.situacao || []).length || e.situacao.join() === "AP";
+function renderPendentes(aba){
+  const box = $("#rev-pend"), L = state.procs.filter(e => pendente(e) && (!REV.pac || e.prontuario === REV.pac));
+  box.classList.toggle("hidden", aba !== "proc" || !L.length);
+  if (aba !== "proc" || !L.length) return;
+  box.innerHTML = `<b>Datas a preencher</b> · Quando a coleta da paciente estiver completa, o que não foi encontrado nos exames pode virar <b>AP</b> (custo 0,00, data desconhecida).`
+    + [...new Set(L.map(e => e.prontuario))].sort().map(p => {
+      const meus = L.filter(e => e.prontuario === p), n = meus.filter(aceitaAP).length, fora = meus.length - n;
+      return `<div><span>Paciente <b>${esc(p)}</b>: ${conta(meus.length, "entrada pendente", "entradas pendentes")}${fora ? ` (${fora} com outra situação: ajuste em Editar)` : ""}</span>${n ? `<button type="button" class="btn sm" data-ap="${esc(p)}">Coleta finalizada: marcar ${n} como AP</button>` : ""}</div>`;
+    }).join("");
+}
+$("#rev-pend").addEventListener("click", e => {
+  const b = e.target.closest("[data-ap]"); if (!b) return;
+  if (!b.dataset.conf) { b.dataset.conf = "1"; b.dataset.txt = b.textContent; b.textContent = "Confirmar: a coleta está completa"; b.classList.add("danger"); setTimeout(() => { if (b.isConnected) { delete b.dataset.conf; b.textContent = b.dataset.txt; b.classList.remove("danger"); } }, 4000); return; }
+  const L = state.procs.filter(x => x.prontuario === b.dataset.ap && pendente(x) && aceitaAP(x));
+  L.forEach(x => Object.assign(x, { situacao: ["AP"], data_realizacao: "Data não informada", alterado_em: agoraBR() }));
+  recalcular(); salvarLocal(); renderTudo();
+  toast(`${conta(L.length, "entrada marcada", "entradas marcadas")} como AP.`);
+});
 [["fl-pac","pac"],["fl-mes","mes"],["fl-mesped","mesped"],["fl-aih","aih"],["fl-sit","sit"],["fl-ordem","ordem"]].forEach(([id, k]) => $("#" + id).addEventListener("change", () => { REV[k] = $("#" + id).value; salvarFiltros(); renderRevisao(); }));
 [["fl-aviso","aviso"],["fl-outras","outras"]].forEach(([id, k]) => $("#" + id).addEventListener("change", () => { REV[k] = $("#" + id).checked; salvarFiltros(); renderRevisao(); }));
 $("#fl-limpar").addEventListener("click", () => { Object.assign(REV, { pac: "", mes: "", mesped: "", aih: "", sit: "", aviso: false }); salvarFiltros(); renderRevisao(); });
@@ -2040,14 +2236,14 @@ document.addEventListener("click", e => {
    EXPORTAR .xlsx
    ===================================================================== */
 const COLS = {
-  proc: ["id","usuario","prontuario","codigo_paciente","origem_dado","data_realizacao","data_pedido","data_custo","co_procedimento","no_procedimento","classificacao","quantidade","birads","local_ato","forma_cobranca","item_hospitalar","aih_do_periodo","aih","tipo_aih","ordem_aih","apac","rt_inicio","rt_fim","rt_sessoes","situacao","doc","observacao_usuario","competencia","co_principal_opm","qtd_conferida_sigtap","nota_conferencia","vl_sa","vl_sh","vl_sp","vl_tot_hosp","incremento_aplicado","valor_sem_incremento","valor_tabela","obs_regra","aviso","criado_em","alterado_em"],
+  proc: ["id","usuario","prontuario","codigo_paciente","origem_dado","data_pedido","data_realizacao","data_custo","co_procedimento","no_procedimento","classificacao","quantidade","birads","local_ato","forma_cobranca","item_hospitalar","aih_do_periodo","aih","tipo_aih","ordem_aih","apac","rt_inicio","rt_fim","rt_sessoes","situacao","preenchimento_auto","doc","observacao_usuario","competencia","co_principal_opm","qtd_conferida_sigtap","nota_conferencia","vl_sa","vl_sh","vl_sp","vl_tot_hosp","incremento_aplicado","valor_sem_incremento","valor_tabela","obs_regra","aviso","criado_em","alterado_em"],
   int:  ["id","usuario","prontuario","aih","tipo_aih","data_entrada","data_alta","motivo_saida","observacao_usuario","n_procedimentos","aviso","criado_em","alterado_em"],
-  med:  ["id","usuario","prontuario","codigo_paciente","origem_dado","data_retirada","data_receita","codigo_catmat","medicamento","unidade","quantidade","qtd_caixas","un_por_caixa","uf","municipio","situacao","doc","observacao_usuario","base_bps","nivel_preco","n_compras","base_fraca","periodo_bps","valor_unitario","valor_total","aviso","criado_em","alterado_em"]
+  med:  ["id","usuario","prontuario","codigo_paciente","origem_dado","data_receita","data_retirada","codigo_catmat","medicamento","unidade","quantidade","qtd_caixas","un_por_caixa","uf","municipio","situacao","doc","observacao_usuario","base_bps","nivel_preco","n_compras","base_fraca","periodo_bps","valor_unitario","valor_total","aviso","criado_em","alterado_em"]
 };
 /* Células vazias: texto → "Não informado" ou "Não se aplica"; numérico → 0; data → data inexistente */
 const COL_NUM = new Set(["quantidade","qtd_caixas","un_por_caixa","ordem_aih","rt_sessoes","vl_sa","vl_sh","vl_sp","vl_tot_hosp","valor_sem_incremento","valor_tabela","n_compras","valor_unitario","valor_total","n_procedimentos"]);
 const COL_DATA = new Set(["data_realizacao","data_pedido","data_custo","rt_inicio","rt_fim","data_entrada","data_alta","data_retirada","data_receita"]);
-const COL_NSA = new Set(["birads","alterado_em","aih","tipo_aih","aih_do_periodo","apac","co_principal_opm","qtd_conferida_sigtap","nota_conferencia","observacao_usuario","obs_regra","aviso","incremento_aplicado","nivel_preco","periodo_bps","base_fraca","municipio","forma_cobranca"]);
+const COL_NSA = new Set(["birads","alterado_em","aih","tipo_aih","aih_do_periodo","apac","preenchimento_auto","co_principal_opm","qtd_conferida_sigtap","nota_conferencia","observacao_usuario","obs_regra","aviso","incremento_aplicado","nivel_preco","periodo_bps","base_fraca","municipio","forma_cobranca"]);
 const DATA_VAZIA = "0000-00-00", NAO_INFORMADO = "Não informado", NAO_SE_APLICA = "Não se aplica";
 const padrao = (c, v) => {
   if (Array.isArray(v)) return v.length ? v.join("; ") : "N";
@@ -2078,8 +2274,8 @@ const DICIONARIO = [
   D("Procedimentos","prontuario","Número do prontuário do paciente; paciente sem prontuário: o código do paciente (some na versão sem prontuário).",T,DIGITADO),
   D("Procedimentos","codigo_paciente","Código do paciente usado no estudo.",T,DIGITADO,"Pode ser \"Sem código\""),
   D("Procedimentos","origem_dado","Fonte do dado registrado.",L,DIGITADO,"Prontuário, Laudo de exame, Ambos, Outra"),
-  D("Procedimentos","data_realizacao","Data em que o procedimento foi realizado (não a do pedido).",DT,DIGITADO,"Pode ser \"Data não informada\" ou \"Preencher posteriormente\" (pendente, com aviso)"),
   D("Procedimentos","data_pedido","Data do pedido do procedimento.",DT,DIGITADO,"Pode ser \"Data não informada\""),
+  D("Procedimentos","data_realizacao","Data em que o procedimento foi realizado (não a do pedido).",DT,DIGITADO,"Pode ser \"Data não informada\" ou \"Preencher posteriormente\" (pendente, com aviso)"),
   D("Procedimentos","data_custo","Data em que o custo é contado: igual à de realização, exceto radioterapia (data de término).",DT,AUTO),
   D("Procedimentos","co_procedimento","Código SIGTAP de 10 dígitos (0000000000 = sem correspondência).",T,DIGITADO,"Escolhido na busca"),
   D("Procedimentos","no_procedimento","Nome do procedimento na competência do SIGTAP.",T,SIG),
@@ -2090,14 +2286,15 @@ const DICIONARIO = [
   D("Procedimentos","forma_cobranca","Instrumento usado no cálculo do valor.",L,AUTO,"APAC, AIH, Ambulatorial, AIH (sem internação cadastrada), Fora do cálculo"),
   D("Procedimentos","item_hospitalar","Indica se o item entra no valor hospitalar do cenário do fator de correção.",SN,AUTO),
   D("Procedimentos","aih_do_periodo","Nº da AIH da internação que contém a data de realização.",T,AUTO),
-  D("Procedimentos","aih","Nº da AIH informado pelo usuário para vincular o registro.",T,DIGITADO,"Lista das internações cadastradas"),
-  D("Procedimentos","tipo_aih","Tipo de AIH informado no registro.",L,DIGITADO,"Comum, Sequenciais em oncologia (04.15.02.005-0), Cirurgias múltiplas (04.15.01.001-2), Outras sequenciais (04.15.02.003-4), Outro tipo"),
+  D("Procedimentos","aih","Nº da AIH do registro: informado pelo usuário ou preenchido pelas datas da internação.",T,DIGITADO,"Lista das internações cadastradas"),
+  D("Procedimentos","tipo_aih","Tipo de AIH; quando há internação cadastrada, vem dela.",L,DIGITADO,"Comum, Sequenciais em oncologia (04.15.02.005-0), Cirurgias múltiplas (04.15.01.001-2), Outras sequenciais (04.15.02.003-4), Outro tipo"),
   D("Procedimentos","ordem_aih","Posição do procedimento na AIH de sequenciais ou múltiplas.",N,DIGITADO,"Inteiro a partir de 1"),
   D("Procedimentos","apac","Nº ou data da APAC (opcional); agrupa registros da mesma APAC.",T,DIGITADO),
   D("Procedimentos","rt_inicio","Início do tratamento de radioterapia.",DT,DIGITADO),
   D("Procedimentos","rt_fim","Término do tratamento de radioterapia; vira a data do custo.",DT,DIGITADO),
   D("Procedimentos","rt_sessoes","Número de sessões de radioterapia.",N,DIGITADO),
   D("Procedimentos","situacao","Situação padrão do registro (uma só); sem escolha vale N. Arquivos antigos podem ter mais de uma, separadas por ponto e vírgula.",L,DIGITADO,"N, AP, IA, AE, D, DP, DE, FI, NC, RP, SC, SS, CP"),
+  D("Procedimentos","preenchimento_auto","O que o site preencheu sozinho: Nº da AIH (pelas datas da internação) e/ou situação IA (item já incluído na AIH).",T,AUTO,"AIH, IA ou os dois; Não se aplica quando nada foi preenchido pelo site"),
   D("Procedimentos","doc","Documento de origem; \"Não necessário\" quando não há.",T,DIGITADO),
   D("Procedimentos","observacao_usuario","Observação livre do pesquisador; obrigatória para código sem correspondência.",T,DIGITADO),
   D("Procedimentos","competencia","Competência do SIGTAP usada no cálculo.",T,AUTO,"MM/AAAA"),
@@ -2135,8 +2332,8 @@ const DICIONARIO = [
   D("Medicamentos","prontuario","Número do prontuário.",T,DIGITADO),
   D("Medicamentos","codigo_paciente","Código do paciente usado no estudo.",T,DIGITADO),
   D("Medicamentos","origem_dado","Fonte do dado registrado.",L,DIGITADO,"Prontuário, Laudo de exame, Ambos, Outra"),
-  D("Medicamentos","data_retirada","Data de retirada na farmácia (não a da receita).",DT,DIGITADO,"Pode ser \"Data não informada\" ou \"Não retirado\""),
   D("Medicamentos","data_receita","Data da receita.",DT,DIGITADO),
+  D("Medicamentos","data_retirada","Data de retirada na farmácia (não a da receita).",DT,DIGITADO,"Pode ser \"Data não informada\" ou \"Não retirado\""),
   D("Medicamentos","codigo_catmat","Código CATMAT (000000 = sem correspondência).",T,DIGITADO),
   D("Medicamentos","medicamento","Descrição do item no CATMAT/BPS.",T,BPSF),
   D("Medicamentos","unidade","Unidade de fornecimento do preço.",T,DIGITADO),
@@ -2409,11 +2606,21 @@ const EQUIV = { data_realizacao: ["data_realizacao","data_retirada"], data_retir
 /* Última entrada registrada em qualquer uma das três telas que tenha o campo (datas equivalentes valem entre telas) */
 function ultimoCom(k){
   const ks = EQUIV[k] || [k], soData = COL_DATA.has(k);
-  const tem = (e, c) => c in e && (!soData || ehData(e[c]));          // datas: só vale data de verdade (pula "desconhecida", "pendente")
+  const tem = (e, c) => c in e && (!soData || ehData(e[c])) && !(c === "situacao" && autoDe(e).has("IA"));   // datas: só data de verdade; IA automática não é copiada
   const L = [...state.procs, ...state.meds, ...state.ints].map((e, i) => ({ e, i, t: [chaveData(e.criado_em), chaveData(e.alterado_em)].sort().pop() })).filter(x => ks.some(c => tem(x.e, c)));
   if (!L.length) return null;
   L.sort((a, b) => b.t.localeCompare(a.t) || b.i - a.i);              // a entrada salva ou editada por último
   const e = L[0].e; return { e, v: e[ks.find(c => tem(e, c))] };
+}
+
+/* Bloco de internação, APAC e radioterapia: último valor preenchido do mesmo paciente */
+const CAMPOS_BLOCO = new Set(["aih","tipo_aih","ordem_aih","apac","rt_inicio","rt_fim","rt_sessoes"]);
+function ultimoBloco(k, pront){
+  const L = [...state.procs, ...(k === "aih" || k === "tipo_aih" ? state.ints : [])]
+    .map((e, i) => ({ e, i, t: [chaveData(e.criado_em), chaveData(e.alterado_em)].sort().pop() }))
+    .filter(x => String(x.e[k] ?? "") !== "" && (!pront || x.e.prontuario === pront));
+  L.sort((a, b) => b.t.localeCompare(a.t) || b.i - a.i);
+  return L.length ? { e: L[0].e, v: L[0].e[k] } : null;
 }
 
 /* Colar data: aceita DD/MM/AAAA, DD-MM-AAAA, DD.MM.AAAA e AAAA-MM-DD, com ou sem hora */
@@ -2483,6 +2690,7 @@ function atualizarForm(view){
   exclusaoPaciente(view);
   $$("select[data-k=origem_dado]", view).forEach(sel => { const h = $("[data-outra]", sel.closest(".f")); if (h) h.classList.toggle("hidden", sel.value !== "Outra"); });
   $$("input[data-same-field]:checked", view).forEach(cb => { const campo = $("[data-k]", cb.closest(".f")), o = $(`[data-k=${cb.dataset.sameField}]`, view); if (campo && o) campo.value = o.value; });
+  if (view.id === "v-procedimentos") atualizarLocal();
   avisarDatas(view);
 }
 document.addEventListener("input", e => { const v = e.target.closest?.(".view"); if (v && e.target.matches("[data-k]")) atualizarForm(v); });
@@ -2587,6 +2795,7 @@ function limparTudo(v, completo){
     $$(".checks", v).forEach(syncGroup);
   }
   if (v.id === "v-medicamentos") aplicarCaixas(false);
+  if (v.id === "v-procedimentos") { $("#proc-diario").checked = false; selProc = null; renderDiario(); aihForm = false; tipoForm = false; $("#proc-tipo-aih").disabled = travado($("#proc-tipo-aih")); }
   limpar(v);
   if (v.id === "v-procedimentos") { selProc = null; procBusca.value = ""; procBusca.dataset.escolhido = ""; renderProcInfo(); atualizarLocal(); ssAuto = false; $("#proc-ss-aviso").classList.add("hidden"); $("#proc-birads").classList.add("hidden"); $("#proc-ap-aviso").classList.add("hidden"); }
   if (v.id === "v-medicamentos") { selMed = null; medBusca.value = ""; medBusca.dataset.escolhido = ""; renderMedInfo(); }
@@ -2641,20 +2850,24 @@ async function editarEntrada(lista, id, origem){
   atualizarForm(v);
   iniciarEdicao(v, lista, rec);
   editando.origem = origem; editando.antes = rec;
+  if (lista === "procs") aihForm = autoDe(rec).has("AIH");
   atualizarForm(v);
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (!b) return; const [lista, id] = b.dataset.edit.split(":"); editarEntrada(lista, id, b.closest("#v-revisao") ? "revisao" : null); });
 
-/* Nome do arquivo: data da exportação _ projeto _ data da última entrada _ versão */
+/* Nome do arquivo: data da última entrada do pesquisador _ projeto _ data do registro histórico mais recente _ versão */
+const DATAS_HISTORICO = ["data_pedido","data_realizacao","data_receita","data_retirada","data_entrada","data_alta","rt_inicio","rt_fim"];
 function atualizarNomeArquivo(){
   const p = state.projeto;
   const slug = norm(p?.titulo || "titulo-do-projeto").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projeto";
   const versao = $("#exp-versao .on")?.textContent.trim() === "Sem prontuário" ? "sem-prontuario" : "completa";
-  const ks = [...state.procs, ...state.meds, ...state.ints].flatMap(e => [chaveData(e.criado_em), chaveData(e.alterado_em)]).filter(k => k !== "0").sort();
-  const u = ks.length ? ks[ks.length - 1] : "";
+  const todos = [...state.procs, ...state.meds, ...state.ints];
+  const u = todos.flatMap(e => [chaveData(e.criado_em), chaveData(e.alterado_em)]).filter(k => k !== "0").sort().pop();
   const ultima = u ? `${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)}` : hoje();
-  $("#exp-nome").textContent = `${hoje()}_${slug}_${ultima}_${versao}.xlsx`;
+  const hj = hoje();   // datas no futuro são erro de digitação (já geram aviso) e não entram no nome
+  const historico = todos.flatMap(e => DATAS_HISTORICO.map(c => e[c])).filter(d => ehData(d) && d <= hj).sort().pop() || "sem-data";
+  $("#exp-nome").textContent = `${ultima}_${slug}_${historico}_${versao}.xlsx`;
 }
 $("#exp-versao").addEventListener("click", () => setTimeout(atualizarNomeArquivo, 0));
 
@@ -2739,7 +2952,7 @@ document.addEventListener("change", e => {
   aplicarTrava(e.target);
   const g = e.target.closest(".checks"); if (g) syncGroup(g);
   syncLocks(e.target.closest(".f"));
-  exclusaoPaciente(e.target.closest(".view"));
+  atualizarForm(e.target.closest(".view"));
 });
 
 document.getElementById("theme").onclick = () => {

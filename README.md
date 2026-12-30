@@ -34,11 +34,11 @@ Para conferir: abra as ferramentas do desenvolvedor (F12) › aba *Rede* e regis
 ## Como usar
 
 1. **Projeto:** identificação do estudo, usuário da sessão e decisões metodológicas (competência do SIGTAP, base do BPS, mínimo de compras, habilitação 17.17/17.18 etc.).
-2. **Internações:** uma linha por AIH, com entrada e alta. As datas definem o local do ato (ambulatorial ou hospitalar). O site avisa quando duas AIH do mesmo paciente têm períodos que se cruzam.
-3. **Procedimentos:** exames, consultas, cirurgias, quimioterapia, radioterapia, diárias e OPM, com conferência de OPM contra a cirurgia e as regras de custeio (APAC mensal, secundários, radioterapia, AIH sequenciais, incremento de 20%, situações). Códigos sem correspondência: 00.00.00.000-0 (procedimento) e 000000 (medicamento). A data de realização pode ficar como "Preencher posteriormente" (a entrada fica com aviso até ser editada). Mamografia, ultrassonografia mamária e ressonância da mama têm o campo BI-RADS.
+2. **Internações:** uma linha por AIH, com entrada e alta. As datas definem o local do ato (ambulatorial ou hospitalar). O site avisa quando duas AIH do mesmo paciente têm períodos que se cruzam. O que foi registrado dentro do período recebe o Nº e o Tipo da AIH automaticamente, e a situação IA quando já está incluído na AIH (custo 0,00).
+3. **Procedimentos:** exames, consultas, cirurgias, quimioterapia, radioterapia, diárias e OPM, com conferência de OPM contra a cirurgia e as regras de custeio (APAC mensal, secundários, radioterapia, AIH sequenciais, incremento de 20%, situações). Códigos sem correspondência: 00.00.00.000-0 (procedimento) e 000000 (medicamento). A data de realização pode ficar como "Preencher posteriormente" (a entrada fica com aviso até ser editada). Mamografia, ultrassonografia mamária e ressonância da mama têm o campo BI-RADS. Procedimentos pagos por dia podem ser criados um por dia de internação (o dia da alta só entra em óbito, transferência, permanência ou alta no mesmo dia, ou se for marcado). Todas as datas precisam ser informadas ou marcadas por uma caixinha.
 4. **Medicamentos:** retiradas fora de procedimentos, com a mediana do BPS (município → UF → região → Brasil; mínimo de 3 compras, plano B de 1 compra marcado como "base fraca"). Receita em caixas: o site converte em unidades e marca a situação CI (cálculo por inferência).
-5. **Revisão:** uma aba para Procedimentos, Internações e Medicamentos; linhas em cinza contam o que as outras abas têm na mesma data (ou no período da internação). Filtros por paciente, mês, mês do pedido/receita, AIH, situação e avisos, ordem por data, e totais que seguem os filtros. Os filtros ficam guardados no navegador.
-6. **Exportar:** planilha completa ou **sem prontuário** (para compartilhar). Nome do arquivo: `data-da-exportação_titulo-do-projeto_data-da-última-entrada_completa|sem-prontuario.xlsx` (datas em AAAA-MM-DD; a última entrada considera procedimentos, internações e medicamentos). Células vazias saem como "Não informado"/"Não se aplica" (texto), 0 (número) ou 0000-00-00 (data); datas e horas de criação e exportação seguem o horário de Brasília (DD-MM-AAAA HH:MM:SS).
+5. **Revisão:** uma aba para Procedimentos, Internações e Medicamentos; linhas em cinza contam o que as outras abas têm na mesma data (ou no período da internação). Filtros por paciente, mês, mês do pedido/receita, AIH, situação e avisos, ordem por data, e totais que seguem os filtros. Os filtros ficam guardados no navegador. Com a coleta da paciente completa, o que ficou como "Preencher posteriormente" pode ser marcado como AP.
+6. **Exportar:** planilha completa ou **sem prontuário** (para compartilhar). Nome do arquivo: `data-da-exportação_titulo-do-projeto_data-da-última-entrada_completa|sem-prontuario.xlsx` (datas em AAAA-MM-DD; a última entrada considera procedimentos, internações e medicamentos). Células vazias saem como "Não informado"/"Não se aplica" (texto), 0 (número) ou 0000-00-00 (data); datas e horas de criação e exportação seguem o horário de Brasília (DD-MM-AAAA HH:MM:SS). Nome do arquivo: data da última entrada do pesquisador _ projeto _ data do registro histórico mais recente _ versão.
 
 Regras de registro: prontuário e código do paciente são obrigatórios (ou marque que não existem; paciente sem prontuário fica identificado só pelo código). Cada entrada tem uma só situação (sem escolha vale N); a situação CP (consultar profissional competente) torna a observação livre obrigatória. O site pede confirmação ao salvar uma entrada com os mesmos dados de outra (possível duplicidade).
 
@@ -70,7 +70,11 @@ Fontes das bases: [SIGTAP/DATASUS](http://sigtap.datasus.gov.br), [Banco de Pre�
 
 ## Autoria
 
-Idealização, propriedade e manutenção: [Isabela Santos](https://github.com/isabelagsantos).
+Criação e manutenção da ferramenta: [Isabela Santos](https://github.com/isabelagsantos).
+
+Desenvolvida dentro do Projeto VICTORIA, da [OncoTag](https://oncotag.com.br/): validação do Painel ElasTag em câncer de mama triplo negativo e câncer de ovário.
+
+Coordenação do estudo: Prof. Dr. Eduardo Candido Batista (Faculdade de Medicina da UFMG). Subcoordenação: Dra. Letícia da Conceição Braga e Dr. Pedro Villar. Apoio e financiamento do estudo: CNPq (406318/2024-7).
 
 ## Aviso de novidades
 
